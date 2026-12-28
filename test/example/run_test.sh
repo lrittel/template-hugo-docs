@@ -5,6 +5,7 @@ set -euo pipefail
 just setup
 just docs::build
 treefmt --fail-on-change
+pre-commit run --all-files
 
 test "$(readlink glossary.md)" = docs/content/reference/glossary.md
 test -s glossary.md

@@ -33,7 +33,7 @@ sections:
 
 dev_environment:
   type: bool
-  help: Create the root flake.nix, Justfile, .envrc, .gitignore, .mdformat.toml and README.md? Answer no for a repository that has its own.
+  help: Create the root flake.nix, Justfile, .envrc, .gitignore, .gitlint, .pre-commit-config.yaml, .mdformat.toml and README.md? Answer no for a repository that has its own.
   default: true
 
 _subdirectory: "template"
