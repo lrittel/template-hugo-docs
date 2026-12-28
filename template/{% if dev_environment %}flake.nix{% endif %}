@@ -77,6 +77,10 @@
           nodejs_24
           dart-sass
         ];
+        hooks = with pkgs; [
+          gitlint
+          pre-commit
+        ];
       };
 
       mkDevShell =

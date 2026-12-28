@@ -2,7 +2,7 @@
 # Builds the site of a project without the root files, in the dev shell of the template.
 set -euo pipefail
 
-for file in flake.nix flake.lock Justfile .envrc .gitignore .mdformat.toml README.md glossary.md; do
+for file in flake.nix flake.lock Justfile .envrc .gitignore .gitlint .pre-commit-config.yaml .mdformat.toml README.md glossary.md; do
     test ! -e "$file"
 done
 test ! -e docs/content/project

@@ -25,7 +25,7 @@ copier update --trust --answers-file .copier-answers.docs.yml
 - `sections`: one folder per selected top-level section.
   - `reference` adds a glossary, with a symlink to it in the repository root.
   - `project` adds architecture decision records and the `adr` shortcode, which fails the build on a broken link.
-- `dev_environment`: `flake.nix`, `Justfile`, `.envrc`, `.gitignore`, `.mdformat.toml`, and `README.md` in the root. Answer no for a repository that has its own. It then needs `mod docs` in its `Justfile`, and a `docs` dev shell with `just`, `treefmt`, `hugo`, `go`, `nodejs_24`, and `dart-sass`.
+- `dev_environment`: `flake.nix`, `Justfile`, `.envrc`, `.gitignore`, `.gitlint`, `.pre-commit-config.yaml`, `.mdformat.toml`, and `README.md` in the root. The hooks check the files and enforce conventional commits. Answer no for a repository that has its own. It then needs `mod docs` in its `Justfile`, and a `docs` dev shell with `just`, `treefmt`, `hugo`, `go`, `nodejs_24`, and `dart-sass`.
 
 ## Development
 
