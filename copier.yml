@@ -4,4 +4,58 @@ project_name:
   validator: >-
     {% if not (project_name | regex_search('^[A-Za-z]([-_A-Za-z0-9]*[A-Za-z0-9])?$')) %}Use letters, digits, - and _ only. Start with a letter and end with a letter or digit.{% endif %}
 
+project_description:
+  type: str
+  help: What is the project, in one sentence?
+  default: "Documentation for {{ project_name }}."
+
+github_repo:
+  type: str
+  help: What is the GitHub repository, as <owner>/<name>?
+  default: "lrittel/{{ project_name }}"
+  validator: >-
+    {% if not (github_repo | regex_search('^[-A-Za-z0-9]+/[-._A-Za-z0-9]+$')) %}Use the form <owner>/<name>.{% endif %}
+
+sections:
+  type: str
+  help: Which top-level sections should the site have?
+  multiselect: true
+  choices:
+    Overview: overview
+    Getting started: getting-started
+    Concepts: concepts
+    Reference, with a glossary: reference
+    Project, with architecture decision records: project
+    Changelog: changelog
+  default: [overview, getting-started, reference, project]
+  validator: >-
+    {% if not sections %}Select at least one section.{% endif %}
+
+dev_environment:
+  type: bool
+  help: Create the root flake.nix, Justfile, .envrc, .gitignore, .mdformat.toml and README.md? Answer no for a repository that has its own.
+  default: true
+
 _subdirectory: "template"
+
+# A file of its own, so that a project can use other Copier templates as well.
+_answers_file: .copier-answers.docs.yml
+
+# The root glossary.md is a symlink into docs/content/.
+_preserve_symlinks: true
+
+_message_after_copy: |
+  The documentation site is in docs/.
+  {% if dev_environment %}
+  Commit the files (Nix only sees files that Git tracks, and Hugo reads the Git history), then run:
+
+    direnv allow
+    just setup
+    just docs::serve
+  {% else %}
+  Connect it to your repository:
+
+    - Justfile: add `mod docs`.
+    - flake.nix: add a `docs` dev shell with just, treefmt, hugo, go, nodejs_24 and dart-sass.
+      .github/workflows/check-docs.yaml uses it.
+  {% endif %}

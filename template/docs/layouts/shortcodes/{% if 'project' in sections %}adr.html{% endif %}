@@ -1,0 +1,8 @@
+{{- $id := .Get 0 -}}
+{{- $pages := where site.RegularPages "Params.id" $id -}}
+{{- if eq (len $pages) 0 -}}
+  {{- errorf "adr: no page has id %q" $id -}}
+{{- else if gt (len $pages) 1 -}}
+  {{- errorf "adr: more than one page has id %q" $id -}}
+{{- end -}}
+<a href="{{ (index $pages 0).RelPermalink }}">{{ $id }}</a>

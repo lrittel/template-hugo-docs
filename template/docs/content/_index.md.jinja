@@ -1,0 +1,13 @@
+---
+{{ {"title": project_name, "description": project_description}|to_nice_yaml(sort_keys=false, width=1000)|trim }}
+---
+
+{% raw %}{{% blocks/cover title={% endraw %}"{{ project_name }}"{% raw %} height="auto" color="primary" %}}{% endraw %}
+
+{{ project_description }}
+
+<div class="td-cta-buttons my-5">
+  <a class="btn btn-lg btn-primary" href="/{{ sections[0] }}/">Read the docs</a>
+</div>
+
+{% raw %}{{% /blocks/cover %}}{% endraw %}

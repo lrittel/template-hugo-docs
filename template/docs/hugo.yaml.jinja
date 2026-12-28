@@ -1,0 +1,53 @@
+baseURL: /
+{{ {"title": project_name}|to_nice_yaml(width=1000)|trim }}
+locale: en-US
+defaultContentLanguage: en
+enableRobotsTXT: true
+# Provides .Lastmod and friends from git history.
+enableGitInfo: true
+# CLAUDE.md files in content/ guide agents. They are not pages of the site.
+ignoreFiles:
+  - '/CLAUDE\.md$'
+module:
+  hugoVersion:
+    extended: true
+    min: 0.160.1
+  imports:
+    - path: github.com/google/docsy/theme
+      disable: false
+markup:
+  goldmark:
+    parser:
+      attribute:
+        block: true
+    renderer:
+      unsafe: true
+    # Passes math delimiters through to the render hook in layouts/_markup,
+    # which hands them to Hugo's embedded KaTeX.
+    extensions:
+      passthrough:
+        enable: true
+        delimiters:
+          block:
+            - ['\[', '\]']
+            - ['$$', '$$']
+          inline:
+            - ['\(', '\)']
+  highlight:
+    style: tango
+    # Required for dark-mode support of code blocks.
+    noClasses: false
+# Docsy only applies its docs layout (sidebar, navigation, styling) to pages of
+# type "docs". Every section below gets it without per-page front matter.
+cascade:
+  - target:
+      path: '{% raw %}{{% endraw %}{% for s in sections %}/{{ s }},/{{ s }}/**{{ '' if loop.last else ',' }}{% endfor %}}'
+    type: docs
+outputs:
+  home: [HTML, print, RSS]
+  section: [HTML, print, RSS]
+params:
+  github_repo: https://github.com/{{ github_repo }}
+  github_branch: main
+  ui:
+    showLightDarkModeMenu: true

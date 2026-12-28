@@ -1,0 +1,3 @@
+# Keep numbering in enumerated lists.
+# This causes noisier diffs but makes the Markdown files easier to read.
+number = true

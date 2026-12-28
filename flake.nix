@@ -28,6 +28,14 @@
           copier
           just
         ];
+      # The docs-only test project has no flake, so it builds with these.
+      testTools =
+        pkgs: with pkgs; [
+          hugo
+          go
+          nodejs_24
+          dart-sass
+        ];
     in
     {
       devShells = forAllSystems (system: {
@@ -36,7 +44,7 @@
             pkgs = mkPkgs system;
           in
           pkgs.mkShell {
-            packages = requiredTools pkgs;
+            packages = requiredTools pkgs ++ testTools pkgs;
 
             shellHook = ''
               echo "Starting development environment..."

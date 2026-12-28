@@ -1,0 +1,98 @@
+{
+  description = "A development environment as a Nix Flake";
+
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs =
+    {
+      self,
+      nixpkgs,
+      treefmt-nix,
+      ...
+    }:
+    let
+      system = "x86_64-linux";
+      pkgs = import nixpkgs {
+        inherit system;
+      };
+
+      treefmtEval = treefmt-nix.lib.evalModule pkgs {
+        projectRootFile = "flake.nix";
+
+        programs = {
+          nixfmt.enable = true;
+          mdformat = {
+            enable = true;
+            plugins = ps: [
+              ps.mdformat-frontmatter
+              ps.mdformat-gfm
+            ];
+          };
+          yamlfmt.enable = true;
+        };
+
+        # `just --fmt` takes one justfile per call, so loop over the files treefmt passes in.
+        settings.formatter.just = {
+          command = "${pkgs.bash}/bin/bash";
+          options = [
+            "-euc"
+            ''
+              for file in "$@"; do
+                ${pkgs.just}/bin/just --fmt -f "$file"
+              done
+            ''
+            "--"
+          ];
+          includes = [
+            "Justfile"
+            "**/Justfile"
+          ];
+        };
+
+        settings.excludes = [
+          "flake.lock"
+          # Written by Copier.
+          ".copier-answers*.yml"
+        ];
+      };
+
+      # Tools for the whole repository. Every dev shell has them.
+      sharedTools = [
+        pkgs.just
+        treefmtEval.config.build.wrapper
+      ];
+
+      # Tools for each component, so each dev shell can take only its own.
+      toolGroups = {
+        docs = with pkgs; [
+          hugo
+          go
+          nodejs_24
+          dart-sass
+        ];
+      };
+
+      mkDevShell =
+        groups:
+        pkgs.mkShell {
+          packages = sharedTools ++ builtins.concatLists groups;
+        };
+    in
+    {
+      formatter.${system} = treefmtEval.config.build.wrapper;
+
+      checks.${system}.formatting = treefmtEval.config.build.check self;
+
+      devShells.${system} = {
+        default = mkDevShell (builtins.attrValues toolGroups);
+        docs = mkDevShell [ toolGroups.docs ];
+      };
+    };
+}

@@ -11,15 +11,31 @@ _create-test-project name *EXTRA_ARGS:
         copier copy . "test/{{ name }}/files" --trust \
             "$@"
 
-    direnv allow "test/{{ name }}/files"
+    # The flake only sees files that Git tracks, and Hugo reads the Git history.
+    git -C "test/{{ name }}/files" init --quiet
+    git -C "test/{{ name }}/files" add --all
+    git -C "test/{{ name }}/files" \
+        -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false \
+        commit --quiet --message "test project"
+
+    if [ -e "test/{{ name }}/files/.envrc" ]; then direnv allow "test/{{ name }}/files"; fi
 
 [group("test")]
 create-test-projects: clean-test-projects
     mkdir -p test
 
-    # Example test case
+    # A new project, with the default answers.
     just _create-test-project example \
+        --defaults \
         --data project_name="test-case"
+
+    # Only docs/, for a repository that has its own development environment.
+    just _create-test-project docs-only \
+        --defaults \
+        --data project_name="test-case" \
+        --data 'project_description=It'"'"'s a "test": with quotes' \
+        --data sections='[concepts, changelog]' \
+        --data dev_environment=false
 
 [group("test")]
 _run-test name:

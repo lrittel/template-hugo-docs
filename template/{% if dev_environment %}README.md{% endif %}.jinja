@@ -1,0 +1,16 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+- `docs/`: documentation site, built with Hugo and the Docsy theme.
+
+## Development
+
+The tools come from the Nix flake. Run `direnv allow`, or enter the shell with `nix develop`. Nix only sees files that Git tracks, so `git add` new files first.
+
+```bash
+just setup       # install the npm packages and fetch the Hugo modules
+just docs::serve # serve the docs on http://localhost:1313
+just docs::build # build the docs into docs/public/
+treefmt          # format all files
+```

@@ -1,0 +1,36 @@
+name: Check docs
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "flake.nix"
+      - "flake.lock"
+      - "Justfile"
+      - ".github/workflows/check-docs.yaml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "flake.nix"
+      - "flake.lock"
+      - "Justfile"
+      - ".github/workflows/check-docs.yaml"
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      # Caches the Nix store between runs. Restores by flake lock hash.
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-docs-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+          gc-max-store-size-linux: 5G
+      - run: nix develop .#docs --command just docs::setup
+      - run: nix develop .#docs --command just docs::build
+      - run: nix develop .#docs --command treefmt --fail-on-change docs

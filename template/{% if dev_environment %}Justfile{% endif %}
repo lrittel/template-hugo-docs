@@ -1,0 +1,4 @@
+mod docs
+
+# Sets up the development environment.
+setup: docs::setup

@@ -1,0 +1,13 @@
+# Build the page into public/.
+build:
+    hugo --minify
+
+# Set up the doc environment. Pre-fetches the Hugo modules into the cache,
+# so `build` does not need network access to GitHub.
+setup:
+    npm install
+    hugo mod graph > /dev/null
+
+# Start a dev server with live-reloading.
+serve:
+    hugo server --disableFastRender --baseURL http://localhost:1313/
